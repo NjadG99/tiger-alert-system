@@ -1,0 +1,1 @@
+Number of embeddings: 1764\nEmbedding dimension: 256\nL2 norm mean: 3.241192\nL2 norm std:  0.465499\nL2 norm min:  2.120576\nL2 norm max:  5.931561\nCentroid norm: 1.588304\n
