@@ -2,7 +2,12 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import emblem from "@/assets/tiger-emblem.png";
 import { getDemoSession, signOutDemo } from "@/lib/demo-auth";
-import { verifyToken } from "@/lib/auth";
+import { ALERTS } from "@/lib/demo-data";
+import { LiveFeed } from "@/components/dashboard/LiveFeed";
+import { UploadPanel } from "@/components/dashboard/UploadPanel";
+import { TigerReId } from "@/components/dashboard/TigerReId";
+import { ReserveMap } from "@/components/dashboard/ReserveMap";
+import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -39,73 +44,19 @@ type SectionKey = (typeof SECTIONS)[number]["key"];
 
 function Dashboard() {
   const navigate = useNavigate();
-  const [ranger, setRanger] = useState<null | {
-    id: number;
-    ranger_id: string;
-    name: string;
-    role: string;
-    created_at: string;
-    last_login: string | null;
-    is_active: boolean;
-  }>(null);
+  const [officer, setOfficer] = useState<string | null>(null);
   const [section, setSection] = useState<SectionKey>("feed");
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function checkAuth() {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        // Try to get token from localStorage
-        const token = localStorage.getItem('ranger_token');
-        const rangerInfo = localStorage.getItem('ranger_info');
-
-        if (token && rangerInfo) {
-          // Verify token with backend
-          const isValid = await verifyToken(token);
-
-          if (isValid) {
-            setRanger(JSON.parse(rangerInfo));
-          } else {
-            // Token invalid, clear storage
-            localStorage.removeItem('ranger_token');
-            localStorage.removeItem('ranger_info');
-            throw new Error('Invalid token');
-          }
-        } else {
-          // No token, fall back to demo session for development
-          const demoSession = getDemoSession();
-          if (demoSession) {
-            // In a real app, we'd fetch ranger data from backend using demoSession.employeeId
-            // For now, we'll use mock data
-            setRanger({
-              id: 1,
-              ranger_id: demoSession.employeeId,
-              name: 'Demo Ranger',
-              role: 'ranger',
-              created_at: new Date().toISOString(),
-              last_login: new Date().toISOString(),
-              is_active: true
-            });
-          } else {
-            throw new Error('No authentication found');
-          }
-        }
-      } catch (err: any) {
-        setError(err.message || 'Authentication failed');
-        // Redirect to login page
-        void navigate({ to: "/login", replace: true });
-      } finally {
-        setIsLoading(false);
-      }
+    const session = getDemoSession();
+    if (!session) {
+      void navigate({ to: "/login", replace: true });
+      return;
     }
-
-    checkAuth();
+    setOfficer(session.employeeId);
   }, [navigate]);
 
-  if (isLoading) {
+  if (!officer) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <p className="text-sm text-muted-foreground">Verifying credentials…</p>
@@ -113,34 +64,7 @@ function Dashboard() {
     );
   }
 
-  if (error) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <p className="text-sm text-destructive">Authentication error: {error}</p>
-      </div>
-    );
-  }
-
-  if (!ranger) {
-    // Fallback to demo session if still no ranger data
-    const demoSession = getDemoSession();
-    if (demoSession) {
-      setRanger({
-        id: 1,
-        ranger_id: demoSession.employeeId,
-        name: 'Demo Ranger',
-        role: 'ranger',
-        created_at: new Date().toISOString(),
-        last_login: new Date().toISOString(),
-        is_active: true
-      });
-    } else {
-      void navigate({ to: "/login", replace: true });
-      return null;
-    }
-  }
-
-  const criticalCount = 0; // Would come from alerts API in real implementation
+  const criticalCount = ALERTS.filter((a) => a.severity === "critical").length;
 
   return (
     <div className="min-h-screen bg-background">
@@ -163,16 +87,10 @@ function Dashboard() {
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive" />
               {criticalCount} critical alert{criticalCount === 1 ? "" : "s"}
             </span>
-            <span className="text-xs text-muted-foreground">
-              {ranger.name} ({ranger.role})
-            </span>
+            <span className="text-xs text-muted-foreground">{officer}</span>
             <button
               type="button"
               onClick={() => {
-                // Clear local storage
-                localStorage.removeItem('ranger_token');
-                localStorage.removeItem('ranger_info');
-                // Use demo sign out for backward compatibility
                 signOutDemo();
                 void navigate({ to: "/", replace: true });
               }}

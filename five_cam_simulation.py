@@ -78,9 +78,8 @@ if torch.cuda.is_available():
     # Optional: speed up cuDNN
     torch.backends.cudnn.benchmark = True
 else:
-    sys.exit("ERROR: CUDA-enabled PyTorch not detected. Please install torch with CUDA support "
-             "(e.g., pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118) "
-             "and ensure your NVIDIA drivers are up to date.")
+    DEVICE = torch.device('cpu')
+    print("[Main] WARNING: CUDA not available, using CPU (this will be slow)")
 
 # YOLO
 if not os.path.exists("best.pt"):

@@ -12,8 +12,4 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
-  // Leave API base empty so that API calls are made to the same origin as the frontend
-  define: {
-    'import.meta.env.VITE_API_BASE': JSON.stringify(''),
-  },
 });

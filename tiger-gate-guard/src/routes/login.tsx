@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import tigerHero from "@/assets/tiger-hero.jpg";
 import emblem from "@/assets/tiger-emblem.png";
+import { signInDemo } from "@/lib/demo-auth";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -28,45 +29,14 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const [rangerId, setRangerId] = useState("");
+  const [employeeId, setEmployeeId] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
-    setIsLoading(true);
-
-    try {
-      // TEMPORARY BYPASS: Accept any credentials and create fake session
-      // In a real implementation, this would call the login API
-
-      // Simulate successful login with default ranger data
-      const fakeRanger = {
-        id: 1,
-        ranger_id: rangerId || "NTRA-10437", // Use entered ID or default
-        name: "Rajesh Kumar",
-        role: "ranger",
-        created_at: new Date().toISOString(),
-        last_login: new Date().toISOString(),
-        is_active: true
-      };
-
-      const fakeToken = `demo-token-${fakeRanger.id}-${Date.now()}`;
-
-      // Store fake session data
-      localStorage.setItem('ranger_token', fakeToken);
-      localStorage.setItem('ranger_info', JSON.stringify(fakeRanger));
-
-      // Navigate to dashboard
-      void navigate({ to: "/dashboard" });
-    } catch (err) {
-      setError('An unexpected error occurred. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
+    signInDemo(employeeId.trim() || "NTRA-10437");
+    void navigate({ to: "/dashboard" });
   }
 
   return (
@@ -136,19 +106,19 @@ function LoginPage() {
             <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
               <div className="space-y-1.5">
                 <label
-                  htmlFor="rangerId"
+                  htmlFor="employeeId"
                   className="text-xs font-medium uppercase tracking-wider text-muted-foreground"
                 >
-                  Ranger ID
+                  Employee ID
                 </label>
                 <input
-                  id="rangerId"
+                  id="employeeId"
                   type="text"
                   autoComplete="username"
                   required
                   maxLength={40}
-                  value={rangerId}
-                  onChange={(e) => setRangerId(e.target.value)}
+                  value={employeeId}
+                  onChange={(e) => setEmployeeId(e.target.value)}
                   placeholder="e.g. NTRA-10437"
                   className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm text-foreground shadow-sm transition-colors placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/30"
                 />
@@ -210,20 +180,13 @@ function LoginPage() {
 
               <button
                 type="submit"
-                disabled={isLoading}
-                className={`h-11 w-full rounded-lg bg-primary text-sm font-medium text-primary-foreground shadow-sm transition-all hover:brightness-110 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-ring/40 active:scale-[0.99] ${isLoading ? 'opacity-70' : ''}`}
+                className="h-11 w-full rounded-lg bg-primary text-sm font-medium text-primary-foreground shadow-sm transition-all hover:brightness-110 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-ring/40 active:scale-[0.99]"
               >
-                {isLoading ? 'Signing in...' : 'Sign in securely'}
+                Sign in securely
               </button>
 
-              {error && (
-                <p className="mt-3 text-center text-sm text-destructive">
-                  {error}
-                </p>
-              )}
-
               <p className="text-center text-xs text-muted-foreground">
-                TEMPORARY BYPASS: Any credentials will work
+                Demonstration portal — any credentials open the control dashboard.
               </p>
             </form>
 
